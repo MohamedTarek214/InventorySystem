@@ -1,9 +1,11 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProductInventory.BLL.Services;
 using ProductInventory.DAL.Data;
 using ProductInventory.DAL.Repositories;
+using ProductInventory.PL.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,10 +22,37 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+
+// ---------- Identity Configuration ----------
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+
+    options.Password.RequiredLength = 6;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+// ---------- Cookie Configuration ----------
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeed.SeedRolesAsync(scope.ServiceProvider);
+}
 
 // Use "." as the decimal separator regardless of the Windows language (prices like 10.50 bind correctly).
 var culture = new CultureInfo("en-US");
@@ -45,8 +74,13 @@ app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
 app.UseStaticFiles();
 app.UseRouting();
 
+// Authentication & Authorization
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Products}/{action=Index}/{id?}");
 
 app.Run();
+

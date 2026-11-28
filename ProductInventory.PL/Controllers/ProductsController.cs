@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using ProductInventory.BLL.Common;
 using ProductInventory.BLL.Services;
 using ProductInventory.BLL.ViewModels;
@@ -6,6 +8,7 @@ using ProductInventory.DAL.Entities;
 
 namespace ProductInventory.PL.Controllers;
 
+[Authorize]
 public class ProductsController : Controller
 {
     private readonly IProductService _productService;
@@ -43,11 +46,13 @@ public class ProductsController : Controller
 
     // ---------- Create ----------
 
+    [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
         return View(new ProductFormViewModel());
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormViewModel model)
@@ -70,6 +75,7 @@ public class ProductsController : Controller
 
     // ---------- Edit ----------
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id)
     {
         var model = await _productService.GetForEditAsync(id);
@@ -81,6 +87,7 @@ public class ProductsController : Controller
         return View(model);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, ProductFormViewModel model)
@@ -113,6 +120,7 @@ public class ProductsController : Controller
 
     // ---------- Delete (soft delete) ----------
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var product = await _productService.GetByIdAsync(id);
@@ -124,6 +132,7 @@ public class ProductsController : Controller
         return View(product);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -140,6 +149,7 @@ public class ProductsController : Controller
 
     // ---------- Restock ----------
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Restock(int id)
     {
         var model = await _productService.GetForRestockAsync(id);
@@ -151,6 +161,7 @@ public class ProductsController : Controller
         return View(model);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Restock(int id, RestockViewModel model)

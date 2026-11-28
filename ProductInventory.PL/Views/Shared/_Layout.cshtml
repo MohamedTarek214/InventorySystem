@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -10,11 +11,71 @@
 <body>
     <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
         <div class="container">
-            <a class="navbar-brand" asp-controller="Products" asp-action="Index">Product Inventory</a>
+            <a class="navbar-brand" asp-controller="Products" asp-action="Index">
+                Product Inventory
+            </a>
+
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Products</a></li>
-                <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="LowStock">Low stock</a></li>
-                <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Create">Add product</a></li>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Products" asp-action="Index">
+                            Products
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Products" asp-action="LowStock">
+                            Low stock
+                        </a>
+                    </li>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Products" asp-action="Create">
+                                Add product
+                            </a>
+                        </li>
+                    }
+                }
+            </ul>
+
+            <ul class="navbar-nav ms-auto">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li class="nav-item">
+                        <span class="nav-link text-light">
+                            @User.Identity.Name
+                        </span>
+                    </li>
+
+                    <li class="nav-item">
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="d-inline">
+                            <button type="submit" class="nav-link btn btn-link">
+                                Logout
+                            </button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Login">
+                            Login
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Register">
+                            Register
+                        </a>
+                    </li>
+                }
             </ul>
         </div>
     </nav>
