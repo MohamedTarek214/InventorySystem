@@ -1,18 +1,19 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using ProductInventory.DAL.Entities;
 using ProductInventory.PL.ViewModels;
 
 namespace ProductInventory.PL.Controllers;
 
 public class AccountController : Controller
 {
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
     public AccountController(
-        UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager)
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -35,8 +36,9 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var user = new IdentityUser
+        var user = new ApplicationUser
         {
+            FullName = model.FullName.Trim(),
             UserName = model.Email,
             Email = model.Email
         };
@@ -63,7 +65,7 @@ public class AccountController : Controller
 
             TempData["Success"] = "Account created successfully.";
 
-            return RedirectToAction("Index", "Products");
+            return RedirectToAction("Index", "Home");
         }
 
         foreach (var error in result.Errors)
@@ -119,7 +121,13 @@ public class AccountController : Controller
                 return Redirect(returnUrl);
             }
 
-            return RedirectToAction("Index", "Products");
+            return RedirectToAction("Index", "Home");
+        }
+
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "This account is locked. Please contact an administrator or try again later.");
+            return View(model);
         }
 
         ModelState.AddModelError(string.Empty, "Invalid email or password.");

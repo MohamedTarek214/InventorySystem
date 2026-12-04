@@ -1,4 +1,4 @@
-﻿@model IReadOnlyList<ProductViewModel>
+@model IReadOnlyList<ProductViewModel>
 @{
     ViewData["Title"] = "Low stock";
 }
@@ -29,10 +29,13 @@ else
                     <tr>
                         <td>@product.Name</td>
                         <td><code>@product.SKU</code></td>
-                        <td>@product.Category</td>
+                        <td>@product.CategoryName</td>
                         <td class="text-end"><span class="badge bg-danger">@product.StockQuantity</span></td>
                         <td class="text-end">
-                            <a asp-action="Restock" asp-route-id="@product.Id" class="btn btn-sm btn-success">Restock</a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Stock" asp-action="Restock" asp-route-id="@product.Id" class="btn btn-sm btn-success">Restock</a>
+                            }
                         </td>
                     </tr>
                 }

@@ -1,0 +1,36 @@
+@model StockChangeViewModel
+@{
+    ViewData["Title"] = "Sell product";
+}
+
+<h1 class="h3 mb-3">Sell: @Model.ProductName</h1>
+
+<p>
+    SKU: <code>@Model.SKU</code><br />
+    Price: <strong>@Model.UnitPrice.ToString("N2")</strong><br />
+    Available stock: <strong>@Model.CurrentStock</strong>
+</p>
+
+<form asp-action="Sell" asp-route-id="@Model.Id" method="post" novalidate style="max-width: 420px;">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Quantity" class="form-label">Quantity to sell</label>
+        <input asp-for="Quantity" type="number" min="1" max="@Model.CurrentStock" class="form-control" />
+        <span asp-validation-for="Quantity" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Note" class="form-label">Note (optional)</label>
+        <input asp-for="Note" class="form-control" placeholder="e.g. Customer name or invoice number" />
+        <span asp-validation-for="Note" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-info">Record sale</button>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

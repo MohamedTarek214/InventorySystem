@@ -1,35 +1,156 @@
-﻿@model ProductListViewModel
+@using System.Globalization
+@using ProductInventory.PL.ViewModels
+@model ProductListViewModel
 @{
     ViewData["Title"] = "Products";
+    var q = Model.Query;
+
+    var stockOptions = new (string Value, string Text)[]
+    {
+        ("All", "All stock levels"),
+        ("InStock", "In stock"),
+        ("LowStock", $"Low stock (below {ProductRules.LowStockThreshold})"),
+        ("OutOfStock", "Out of stock")
+    };
+
+    var expiryOptions = new (string Value, string Text)[]
+    {
+        ("All", "Any expiry"),
+        ("Expired", "Expired"),
+        ("ExpiringSoon", $"Expiring within {ProductRules.ExpiringSoonDays} days"),
+        ("NoExpiryDate", "No expiry date")
+    };
+
+    var sortOptions = new (string Value, string Text)[]
+    {
+        ("Name", "Name"),
+        ("Sku", "SKU"),
+        ("Category", "Category"),
+        ("Price", "Price"),
+        ("Stock", "Stock"),
+        ("Expiry", "Expiry date"),
+        ("Created", "Date added")
+    };
+
+    // Page numbers shown in the pager: the current page and two on each side.
+    var firstPage = Math.Max(1, Model.Page - 2);
+    var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Products</h1>
 
-    @if (User.IsInRole("Admin"))
-    {
-        <a asp-action="Create" class="btn btn-primary">Add product</a>
-    }
+    <div>
+        <a asp-action="Export" asp-all-route-data="q.ToRouteValues(null, null, 1)" class="btn btn-success">
+            Export to Excel
+        </a>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">Add product</a>
+        }
+    </div>
 </div>
 
-<form method="get" asp-action="Index" class="row g-2 mb-4">
-    <div class="col-md-5">
-        <input asp-for="Search" class="form-control" placeholder="Search by name or SKU" />
+<form method="get" asp-action="Index" class="card card-body mb-4">
+    <div class="row g-2">
+        <div class="col-md-4">
+            <label for="search" class="form-label small mb-1">Search</label>
+            <input id="search" name="search" value="@q.Search" class="form-control" placeholder="Name or SKU" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="categoryId" class="form-label small mb-1">Category</label>
+            <select id="categoryId" name="categoryId" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(q.CategoryId == category.Id)">@category.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="stock" class="form-label small mb-1">Stock</label>
+            <select id="stock" name="stock" class="form-select">
+                @foreach (var option in stockOptions)
+                {
+                    <option value="@option.Value" selected="@(q.Stock.ToString() == option.Value)">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="expiry" class="form-label small mb-1">Expiry</label>
+            <select id="expiry" name="expiry" class="form-select">
+                @foreach (var option in expiryOptions)
+                {
+                    <option value="@option.Value" selected="@(q.Expiry.ToString() == option.Value)">@option.Text</option>
+                }
+            </select>
+        </div>
     </div>
-    <div class="col-md-3">
-        <select asp-for="Category" asp-items="CategorySelectList.Items" class="form-select">
-            <option value="">All categories</option>
-        </select>
-    </div>
-    <div class="col-md-4">
-        <button type="submit" class="btn btn-outline-primary">Search</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+
+    <div class="row g-2 mt-1">
+        <div class="col-md-2">
+            <label for="minPrice" class="form-label small mb-1">Min price</label>
+            <input id="minPrice" name="minPrice" type="number" step="0.01" min="0" class="form-control"
+                   value="@(q.MinPrice?.ToString(CultureInfo.InvariantCulture))" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="maxPrice" class="form-label small mb-1">Max price</label>
+            <input id="maxPrice" name="maxPrice" type="number" step="0.01" min="0" class="form-control"
+                   value="@(q.MaxPrice?.ToString(CultureInfo.InvariantCulture))" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="sort" class="form-label small mb-1">Sort by</label>
+            <select id="sort" name="sort" class="form-select">
+                @foreach (var option in sortOptions)
+                {
+                    <option value="@option.Value" selected="@(q.Sort.ToString() == option.Value)">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="desc" class="form-label small mb-1">Order</label>
+            <select id="desc" name="desc" class="form-select">
+                <option value="false" selected="@(!q.Desc)">Ascending</option>
+                <option value="true" selected="@(q.Desc)">Descending</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="pageSize" class="form-label small mb-1">Per page</label>
+            <select id="pageSize" name="pageSize" class="form-select">
+                @foreach (var size in ProductRules.PageSizes)
+                {
+                    <option value="@size" selected="@(q.PageSize == size)">@size</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Apply</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
     </div>
 </form>
 
 @if (!Model.Products.Any())
 {
-    <div class="alert alert-info">No products found. Try a different search or add a new product.</div>
+    @if (q.HasActiveFilters)
+    {
+        <div class="alert alert-info">
+            No products match your filters. <a asp-action="Index">Clear all filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">No products found. Add a new product to get started.</div>
+    }
 }
 else
 {
@@ -37,12 +158,13 @@ else
         <table class="table table-hover align-middle">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>SKU</th>
-                    <th>Category</th>
-                    <th class="text-end">Price</th>
-                    <th class="text-end">Stock</th>
-                    <th>Expiry date</th>
+                    @await Html.PartialAsync("_SortHeader", new SortHeaderModel("Name", ProductSortField.Name, q))
+                    @await Html.PartialAsync("_SortHeader", new SortHeaderModel("SKU", ProductSortField.Sku, q))
+                    @await Html.PartialAsync("_SortHeader", new SortHeaderModel("Category", ProductSortField.Category, q))
+                    <th>Supplier</th>
+                    @await Html.PartialAsync("_SortHeader", new SortHeaderModel("Price", ProductSortField.Price, q, "text-end"))
+                    @await Html.PartialAsync("_SortHeader", new SortHeaderModel("Stock", ProductSortField.Stock, q, "text-end"))
+                    @await Html.PartialAsync("_SortHeader", new SortHeaderModel("Expiry date", ProductSortField.Expiry, q))
                     <th></th>
                 </tr>
             </thead>
@@ -52,24 +174,41 @@ else
                     <tr>
                         <td>@product.Name</td>
                         <td><code>@product.SKU</code></td>
-                        <td>@product.Category</td>
+                        <td>@product.CategoryName</td>
+                        <td>@(product.SupplierName ?? "-")</td>
                         <td class="text-end">@product.Price.ToString("N2")</td>
                         <td class="text-end">
                             <span class="badge @(product.IsLowStock ? "bg-danger" : "bg-secondary")">
                                 @product.StockQuantity
                             </span>
                         </td>
-                        <td>@(product.ExpiryDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        <td class="text-nowrap">
+                            @(product.ExpiryDate?.ToString("yyyy-MM-dd") ?? "-")
+                            @if (product.IsExpired)
+                            {
+                                <span class="badge bg-danger">Expired</span>
+                            }
+                            else if (product.IsExpiringSoon)
+                            {
+                                <span class="badge bg-warning text-dark">Soon</span>
+                            }
+                        </td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@product.Id"
                                class="btn btn-sm btn-outline-secondary">Details</a>
+
+                            @if (product.StockQuantity > 0)
+                            {
+                                <a asp-controller="Stock" asp-action="Sell" asp-route-id="@product.Id"
+                                   class="btn btn-sm btn-outline-info">Sell</a>
+                            }
 
                             @if (User.IsInRole("Admin"))
                             {
                                 <a asp-action="Edit" asp-route-id="@product.Id"
                                    class="btn btn-sm btn-outline-primary">Edit</a>
 
-                                <a asp-action="Restock" asp-route-id="@product.Id"
+                                <a asp-controller="Stock" asp-action="Restock" asp-route-id="@product.Id"
                                    class="btn btn-sm btn-outline-success">Restock</a>
 
                                 <a asp-action="Delete" asp-route-id="@product.Id"
@@ -83,29 +222,54 @@ else
     </div>
 
     <p class="text-muted">
-        Showing page @Model.Page of @Model.TotalPages (@Model.TotalCount products)
+        Showing @Model.FirstItem&ndash;@Model.LastItem of @Model.TotalCount products
+        (page @Model.Page of @Model.TotalPages)
     </p>
 
     @if (Model.TotalPages > 1)
     {
         <nav aria-label="Pagination">
-            <ul class="pagination">
+            <ul class="pagination flex-wrap">
                 <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
-                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)"
-                       asp-route-search="@Model.Search" asp-route-category="@Model.Category">Previous</a>
+                    <a class="page-link" asp-action="Index"
+                       asp-all-route-data="q.ToRouteValues(null, null, Model.Page - 1)">Previous</a>
                 </li>
 
-                @for (var i = 1; i <= Model.TotalPages; i++)
+                @if (firstPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="q.ToRouteValues(null, null, 1)">1</a>
+                    </li>
+                }
+
+                @if (firstPage > 2)
+                {
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                }
+
+                @for (var i = firstPage; i <= lastPage; i++)
                 {
                     <li class="page-item @(i == Model.Page ? "active" : "")">
-                        <a class="page-link" asp-action="Index" asp-route-page="@i"
-                           asp-route-search="@Model.Search" asp-route-category="@Model.Category">@i</a>
+                        <a class="page-link" asp-action="Index" asp-all-route-data="q.ToRouteValues(null, null, i)">@i</a>
+                    </li>
+                }
+
+                @if (lastPage < Model.TotalPages - 1)
+                {
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                }
+
+                @if (lastPage < Model.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index"
+                           asp-all-route-data="q.ToRouteValues(null, null, Model.TotalPages)">@Model.TotalPages</a>
                     </li>
                 }
 
                 <li class="page-item @(Model.HasNext ? "" : "disabled")">
-                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)"
-                       asp-route-search="@Model.Search" asp-route-category="@Model.Category">Next</a>
+                    <a class="page-link" asp-action="Index"
+                       asp-all-route-data="q.ToRouteValues(null, null, Model.Page + 1)">Next</a>
                 </li>
             </ul>
         </nav>

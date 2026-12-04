@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProductInventory.BLL.Services;
 using ProductInventory.DAL.Data;
+using ProductInventory.DAL.Entities;
 using ProductInventory.DAL.Repositories;
 using ProductInventory.PL.Data;
 
@@ -24,7 +25,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
 // ---------- Identity Configuration ----------
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.User.RequireUniqueEmail = true;
 
@@ -45,13 +46,25 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
+builder.Services.AddScoped<IStockMovementRepository, StockMovementRepository>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IProductExportService, ProductExportService>();
+builder.Services.AddScoped<ISalesExportService, SalesExportService>();
+builder.Services.AddScoped<IStockService, StockService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ISupplierService, SupplierService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    await IdentitySeed.SeedRolesAsync(scope.ServiceProvider);
+    await IdentitySeed.SeedAsync(scope.ServiceProvider);
+    await CatalogSeed.SeedAsync(scope.ServiceProvider);
 }
 
 // Use "." as the decimal separator regardless of the Windows language (prices like 10.50 bind correctly).
@@ -80,7 +93,7 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Products}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
 

@@ -1,27 +1,25 @@
-﻿using ProductInventory.BLL.Common;
-using ProductInventory.DAL.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using ProductInventory.BLL.Common;
 using ProductInventory.BLL.ViewModels;
 
+namespace ProductInventory.BLL.Services;
 
-namespace ProductInventory.BLL.Services
+public interface IProductService
 {
-    public interface IProductService
-    {
-        Task<ProductListViewModel> GetProductsAsync(string? search, ProductCategory? category, int page);
-        Task<IReadOnlyList<ProductViewModel>> GetLowStockAsync();
-        Task<ProductViewModel?> GetByIdAsync(int id);
-        Task<ProductFormViewModel?> GetForEditAsync(int id);
-        Task<RestockViewModel?> GetForRestockAsync(int id);
+    Task<ProductListViewModel> GetProductsAsync(ProductListQuery query);
+    Task<IReadOnlyList<ProductViewModel>> GetLowStockAsync();
+    Task<ProductViewModel?> GetByIdAsync(int id);
 
-        Task<ServiceResult> CreateAsync(ProductFormViewModel model);
-        Task<ServiceResult> UpdateAsync(int id, ProductFormViewModel model);
-        Task<ServiceResult> DeleteAsync(int id);
-        Task<ServiceResult> RestockAsync(int id, int quantity);
-    }
+    /// <summary>Like <see cref="GetByIdAsync"/> but also loads the latest stock movements.</summary>
+    Task<ProductViewModel?> GetDetailsAsync(int id);
 
+    /// <summary>An empty form with the category / supplier drop-downs filled.</summary>
+    Task<ProductFormViewModel> GetNewFormAsync();
+    Task<ProductFormViewModel?> GetForEditAsync(int id);
+
+    /// <summary>Fills the category / supplier drop-downs (needed again after a failed POST).</summary>
+    Task PopulateOptionsAsync(ProductFormViewModel model);
+
+    Task<ServiceResult> CreateAsync(ProductFormViewModel model, string performedBy);
+    Task<ServiceResult> UpdateAsync(int id, ProductFormViewModel model, string performedBy);
+    Task<ServiceResult> DeleteAsync(int id);
 }

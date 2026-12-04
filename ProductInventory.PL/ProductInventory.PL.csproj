@@ -4,6 +4,7 @@
 		<TargetFramework>net8.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>productinventory-pl-7c1e5a2d</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>

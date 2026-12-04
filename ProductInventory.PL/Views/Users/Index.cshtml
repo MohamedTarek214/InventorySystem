@@ -1,0 +1,67 @@
+@model IReadOnlyList<ProductInventory.PL.ViewModels.UserListItemViewModel>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<h1 class="h3 mb-3">Users</h1>
+<p class="text-muted">
+    Admins can manage products, stock, categories, suppliers and users. Users can view products and record sales.
+</p>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>
+                        @(string.IsNullOrWhiteSpace(user.FullName) ? "-" : user.FullName)
+                        @if (user.IsCurrentUser)
+                        {
+                            <span class="badge bg-secondary">You</span>
+                        }
+                    </td>
+                    <td>@user.Email</td>
+                    <td>
+                        <span class="badge @(user.IsAdmin ? "bg-primary" : "bg-secondary")">@user.Roles</span>
+                    </td>
+                    <td>
+                        @if (user.IsLockedOut)
+                        {
+                            <span class="badge bg-danger">Disabled</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        @if (!user.IsCurrentUser)
+                        {
+                            <form asp-action="ToggleAdmin" asp-route-id="@user.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    @(user.IsAdmin ? "Make User" : "Make Admin")
+                                </button>
+                            </form>
+
+                            <form asp-action="ToggleLock" asp-route-id="@user.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(user.IsLockedOut ? "btn-outline-success" : "btn-outline-danger")">
+                                    @(user.IsLockedOut ? "Enable" : "Disable")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

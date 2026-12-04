@@ -1,4 +1,4 @@
-﻿@model ProductFormViewModel
+@model ProductFormViewModel
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 <input type="hidden" asp-for="Id" />
@@ -34,20 +34,42 @@
         <label asp-for="StockQuantity" class="form-label"></label>
         <input asp-for="StockQuantity" type="number" class="form-control" />
         <span asp-validation-for="StockQuantity" class="text-danger"></span>
+        @if (Model.Id != 0)
+        {
+            <div class="form-text">Changing this is saved as an "Adjustment" in the stock history.</div>
+        }
     </div>
 
     <div class="col-md-3 mb-3">
-        <label asp-for="Category" class="form-label"></label>
-        <select asp-for="Category" asp-items="CategorySelectList.Items" class="form-select">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" class="form-select">
             <option value="">-- Select category --</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" data-requires-expiry="@(category.RequiresExpiryDate ? "true" : "false")">@category.Name</option>
+            }
         </select>
-        <span asp-validation-for="Category" class="text-danger"></span>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
     </div>
 
+    <div class="col-md-3 mb-3">
+        <label asp-for="SupplierId" class="form-label"></label>
+        <select asp-for="SupplierId" class="form-select">
+            <option value="">-- None --</option>
+            @foreach (var supplier in Model.Suppliers)
+            {
+                <option value="@supplier.Id">@supplier.Name</option>
+            }
+        </select>
+        <span asp-validation-for="SupplierId" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
     <div class="col-md-3 mb-3">
         <label asp-for="ExpiryDate" class="form-label"></label>
         <input asp-for="ExpiryDate" type="date" class="form-control" />
         <span asp-validation-for="ExpiryDate" class="text-danger"></span>
-        <div class="form-text">Required for Grocery products.</div>
+        <div class="form-text">Required for categories that need an expiry date (e.g. Grocery).</div>
     </div>
 </div>

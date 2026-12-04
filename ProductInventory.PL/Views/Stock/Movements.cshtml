@@ -1,0 +1,63 @@
+@model StockMovementListViewModel
+@{
+    ViewData["Title"] = "Stock movements";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">
+        Stock movements
+        @if (Model.ProductName is not null)
+        {
+            <small class="text-muted">- @Model.ProductName</small>
+        }
+    </h1>
+
+    @if (Model.ProductId.HasValue)
+    {
+        <a asp-action="Movements" class="btn btn-outline-secondary">All products</a>
+    }
+</div>
+
+<form method="get" asp-action="Movements" class="row g-2 mb-4">
+    <input type="hidden" name="productId" value="@Model.ProductId" />
+    <div class="col-md-4">
+        <select asp-for="Type" asp-items="Html.GetEnumSelectList<StockMovementType>()" class="form-select">
+            <option value="">All types</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        <a asp-action="Movements" asp-route-productId="@Model.ProductId" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<partial name="_MovementsTable" model="Model.Movements" />
+
+<p class="text-muted mt-3">
+    Showing page @Model.Page of @Model.TotalPages (@Model.TotalCount movements)
+</p>
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Pagination">
+        <ul class="pagination">
+            <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-action="Movements" asp-route-page="@(Model.Page - 1)"
+                   asp-route-productId="@Model.ProductId" asp-route-type="@Model.Type">Previous</a>
+            </li>
+
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Movements" asp-route-page="@i"
+                       asp-route-productId="@Model.ProductId" asp-route-type="@Model.Type">@i</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                <a class="page-link" asp-action="Movements" asp-route-page="@(Model.Page + 1)"
+                   asp-route-productId="@Model.ProductId" asp-route-type="@Model.Type">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

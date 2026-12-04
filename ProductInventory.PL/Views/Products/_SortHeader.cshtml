@@ -1,0 +1,18 @@
+@model ProductInventory.PL.ViewModels.SortHeaderModel
+@{
+    var isCurrent = Model.Query.Sort == Model.Field;
+
+    // Clicking the column that is already sorted flips the direction; any other column starts ascending.
+    var nextDescending = isCurrent && !Model.Query.Desc;
+}
+<th class="@Model.CssClass">
+    <a asp-controller="Products" asp-action="Index"
+       asp-all-route-data="Model.Query.ToRouteValues(Model.Field, nextDescending, 1)"
+       class="text-decoration-none text-dark text-nowrap">
+        @Model.Label
+        @if (isCurrent)
+        {
+            <span class="ms-1">@Html.Raw(Model.Query.Desc ? "&#9660;" : "&#9650;")</span>
+        }
+    </a>
+</th>

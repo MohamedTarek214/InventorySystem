@@ -1,0 +1,60 @@
+@model IReadOnlyList<ReportInfo>
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<h1 class="h3 mb-2">Reports</h1>
+<p class="text-muted mb-4">
+    Download a ready-made report as an Excel file (.xlsx). Each file has a <strong>Summary</strong> sheet
+    (totals and a per-category table) and a <strong>Products</strong> sheet (one row per product).
+</p>
+
+<div class="row g-3">
+    @foreach (var report in Model)
+    {
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h6">@report.Title</h2>
+                    <p class="text-muted small flex-grow-1">@report.Description</p>
+                    <div>
+                        <a asp-action="Download" asp-route-type="@report.Type" class="btn btn-success btn-sm">
+                            Download Excel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">Sales report (sold products)</h2>
+                <p class="text-muted small">
+                    Every sale in the period, with totals, sales per category and per day, and a best-sellers sheet
+                    that shows the stock left. Leave the dates empty to include all sales.
+                </p>
+                <form method="get" asp-controller="Reports" asp-action="Sales" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label for="from" class="form-label small mb-1">From</label>
+                        <input id="from" name="from" type="date" class="form-control" value="@(DateTime.Today.AddDays(-30).ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="to" class="form-label small mb-1">To</label>
+                        <input id="to" name="to" type="date" class="form-control" value="@(DateTime.Today.ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-success">Download Excel</button>
+                        <a asp-controller="Stock" asp-action="Movements" asp-route-type="Sale" class="btn btn-outline-secondary">View sales</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p class="text-muted small mt-4">
+    Need something different? Open the <a asp-controller="Products" asp-action="Index">product list</a>, filter and sort it
+    the way you want, then click <strong>Export to Excel</strong>. The file contains every matching product, not only the current page.
+</p>

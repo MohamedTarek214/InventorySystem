@@ -1,0 +1,15 @@
+@model CategoryFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3" style="max-width: 420px;">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="RequiresExpiryDate" class="form-check-input" />
+    <label asp-for="RequiresExpiryDate" class="form-check-label"></label>
+</div>
