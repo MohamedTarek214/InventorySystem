@@ -3,15 +3,19 @@
     ViewData["Title"] = "Sell product";
 }
 
-<h1 class="h3 mb-3">Sell: @Model.ProductName</h1>
+<div class="page-header">
+    <div>
+        <h1>Sell: @Model.ProductName</h1>
+        <p class="page-sub">
+            SKU: <code>@Model.SKU</code> &middot;
+            Price: <strong>@Model.UnitPrice.ToString("N2")</strong> &middot;
+            Available stock: <strong>@Model.CurrentStock</strong>
+        </p>
+    </div>
+</div>
 
-<p>
-    SKU: <code>@Model.SKU</code><br />
-    Price: <strong>@Model.UnitPrice.ToString("N2")</strong><br />
-    Available stock: <strong>@Model.CurrentStock</strong>
-</p>
-
-<form asp-action="Sell" asp-route-id="@Model.Id" method="post" novalidate style="max-width: 420px;">
+<div class="card form-card narrow"><div class="card-body p-4">
+<form asp-action="Sell" asp-route-id="@Model.Id" method="post" novalidate>
     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
     <input type="hidden" asp-for="Id" />
 
@@ -27,9 +31,12 @@
         <span asp-validation-for="Note" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-info">Record sale</button>
-    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-info"><i class="bi bi-cart-check"></i> Record sale</button>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
 </form>
+</div></div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

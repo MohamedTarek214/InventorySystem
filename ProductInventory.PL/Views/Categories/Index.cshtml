@@ -3,14 +3,17 @@
     ViewData["Title"] = "Categories";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Categories</h1>
-    <a asp-action="Create" class="btn btn-primary">Add category</a>
+<div class="page-header">
+    <div>
+        <h1>Categories</h1>
+        <p class="page-sub">Group your products and set which need an expiry date.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add category</a>
 </div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No categories yet.</div>
+    <div class="alert alert-info"><i class="bi bi-info-circle me-1"></i> No categories yet.</div>
 }
 else
 {
@@ -28,12 +31,12 @@ else
                 @foreach (var category in Model)
                 {
                     <tr>
-                        <td>@category.Name</td>
-                        <td>@(category.RequiresExpiryDate ? "Yes" : "No")</td>
+                        <td class="fw-semibold">@category.Name</td>
+                        <td><span class="badge @(category.RequiresExpiryDate ? "bg-warning" : "bg-secondary")">@(category.RequiresExpiryDate ? "Yes" : "No")</span></td>
                         <td class="text-end">@category.ProductCount</td>
                         <td class="text-end text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                            <a asp-action="Delete" asp-route-id="@category.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> Edit</a>
+                            <a asp-action="Delete" asp-route-id="@category.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
                         </td>
                     </tr>
                 }

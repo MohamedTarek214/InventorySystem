@@ -4,9 +4,16 @@
     ViewData["ShowProduct"] = false;
 }
 
-<h1 class="h3 mb-3">@Model.Name</h1>
+<div class="page-header">
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="page-sub">Product details and recent stock history.</p>
+    </div>
+</div>
 
-<dl class="row">
+<div class="card mb-4">
+<div class="card-body">
+<dl class="row detail-list">
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SKU)</dt>
     <dd class="col-sm-9"><code>@Model.SKU</code></dd>
 
@@ -43,25 +50,27 @@
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CreatedAt)</dt>
     <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") (UTC)</dd>
 </dl>
+</div>
+</div>
 
-<div class="mb-4">
+<div class="d-flex gap-2 flex-wrap mb-4">
     @if (Model.StockQuantity > 0)
     {
-        <a asp-controller="Stock" asp-action="Sell" asp-route-id="@Model.Id" class="btn btn-info">Sell</a>
+        <a asp-controller="Stock" asp-action="Sell" asp-route-id="@Model.Id" class="btn btn-info"><i class="bi bi-cart-check"></i> Sell</a>
     }
 
     @if (User.IsInRole("Admin"))
     {
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
-        <a asp-controller="Stock" asp-action="Restock" asp-route-id="@Model.Id" class="btn btn-success">Restock</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-pencil-square"></i> Edit</a>
+        <a asp-controller="Stock" asp-action="Restock" asp-route-id="@Model.Id" class="btn btn-success"><i class="bi bi-plus-circle"></i> Restock</a>
     }
 
-    <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to list</a>
 </div>
 
 <div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="h5 mb-0">Stock history</h2>
-    <a asp-controller="Stock" asp-action="Movements" asp-route-productId="@Model.Id" class="small">View all</a>
+    <h2 class="section-title"><i class="bi bi-clock-history text-primary me-1"></i> Stock history</h2>
+    <a asp-controller="Stock" asp-action="Movements" asp-route-productId="@Model.Id" class="small fw-semibold">View all <i class="bi bi-arrow-right"></i></a>
 </div>
 
 <partial name="_MovementsTable" model="Model.RecentMovements" />

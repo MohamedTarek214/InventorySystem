@@ -37,22 +37,25 @@
     var lastPage = Math.Min(Model.TotalPages, Model.Page + 2);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Products</h1>
-
+<div class="page-header">
     <div>
+        <h1>Products</h1>
+        <p class="page-sub">Search, filter and manage your catalogue.</p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
         <a asp-action="Export" asp-all-route-data="q.ToRouteValues(null, null, 1)" class="btn btn-success">
-            Export to Excel
+            <i class="bi bi-file-earmark-excel"></i> Export to Excel
         </a>
 
         @if (User.IsInRole("Admin"))
         {
-            <a asp-action="Create" class="btn btn-primary">Add product</a>
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add product</a>
         }
     </div>
 </div>
 
-<form method="get" asp-action="Index" class="card card-body mb-4">
+<form method="get" asp-action="Index" class="card card-body filter-card mb-4">
     <div class="row g-2">
         <div class="col-md-4">
             <label for="search" class="form-label small mb-1">Search</label>
@@ -133,8 +136,8 @@
         </div>
 
         <div class="col-md-2 d-flex align-items-end">
-            <button type="submit" class="btn btn-primary me-2">Apply</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            <button type="submit" class="btn btn-primary me-2"><i class="bi bi-funnel"></i> Apply</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i> Reset</a>
         </div>
     </div>
 </form>
@@ -144,12 +147,12 @@
     @if (q.HasActiveFilters)
     {
         <div class="alert alert-info">
-            No products match your filters. <a asp-action="Index">Clear all filters</a>
+            <i class="bi bi-info-circle me-1"></i> No products match your filters. <a asp-action="Index">Clear all filters</a>
         </div>
     }
     else
     {
-        <div class="alert alert-info">No products found. Add a new product to get started.</div>
+        <div class="alert alert-info"><i class="bi bi-info-circle me-1"></i> No products found. Add a new product to get started.</div>
     }
 }
 else
@@ -172,9 +175,14 @@ else
                 @foreach (var product in Model.Products)
                 {
                     <tr>
-                        <td>@product.Name</td>
+                        <td>
+                            <div class="name-cell">
+                                <span class="name-avatar">@(string.IsNullOrEmpty(product.Name) ? "?" : product.Name.Substring(0, 1).ToUpperInvariant())</span>
+                                <span class="name-main">@product.Name</span>
+                            </div>
+                        </td>
                         <td><code>@product.SKU</code></td>
-                        <td>@product.CategoryName</td>
+                        <td><span class="chip">@product.CategoryName</span></td>
                         <td>@(product.SupplierName ?? "-")</td>
                         <td class="text-end">@product.Price.ToString("N2")</td>
                         <td class="text-end">
@@ -194,26 +202,28 @@ else
                             }
                         </td>
                         <td class="text-end text-nowrap">
+                          <div class="row-actions">
                             <a asp-action="Details" asp-route-id="@product.Id"
-                               class="btn btn-sm btn-outline-secondary">Details</a>
+                               class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i> Details</a>
 
                             @if (product.StockQuantity > 0)
                             {
                                 <a asp-controller="Stock" asp-action="Sell" asp-route-id="@product.Id"
-                                   class="btn btn-sm btn-outline-info">Sell</a>
+                                   class="btn btn-sm btn-outline-info"><i class="bi bi-cart-check"></i> Sell</a>
                             }
 
                             @if (User.IsInRole("Admin"))
                             {
                                 <a asp-action="Edit" asp-route-id="@product.Id"
-                                   class="btn btn-sm btn-outline-primary">Edit</a>
+                                   class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> Edit</a>
 
                                 <a asp-controller="Stock" asp-action="Restock" asp-route-id="@product.Id"
-                                   class="btn btn-sm btn-outline-success">Restock</a>
+                                   class="btn btn-sm btn-outline-success"><i class="bi bi-plus-circle"></i> Restock</a>
 
                                 <a asp-action="Delete" asp-route-id="@product.Id"
-                                   class="btn btn-sm btn-outline-danger">Delete</a>
+                                   class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
                             }
+                          </div>
                         </td>
                     </tr>
                 }
@@ -221,7 +231,7 @@ else
         </table>
     </div>
 
-    <p class="text-muted">
+    <p class="text-muted small mt-3">
         Showing @Model.FirstItem&ndash;@Model.LastItem of @Model.TotalCount products
         (page @Model.Page of @Model.TotalPages)
     </p>
@@ -232,7 +242,7 @@ else
             <ul class="pagination flex-wrap">
                 <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
                     <a class="page-link" asp-action="Index"
-                       asp-all-route-data="q.ToRouteValues(null, null, Model.Page - 1)">Previous</a>
+                       asp-all-route-data="q.ToRouteValues(null, null, Model.Page - 1)"><i class="bi bi-chevron-left"></i> Previous</a>
                 </li>
 
                 @if (firstPage > 1)
@@ -269,7 +279,7 @@ else
 
                 <li class="page-item @(Model.HasNext ? "" : "disabled")">
                     <a class="page-link" asp-action="Index"
-                       asp-all-route-data="q.ToRouteValues(null, null, Model.Page + 1)">Next</a>
+                       asp-all-route-data="q.ToRouteValues(null, null, Model.Page + 1)">Next <i class="bi bi-chevron-right"></i></a>
                 </li>
             </ul>
         </nav>

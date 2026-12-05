@@ -3,16 +3,19 @@
     ViewData["Title"] = "Delete supplier";
 }
 
-<h1 class="h3 mb-3">Delete supplier</h1>
+<div class="page-header"><h1>Delete supplier</h1></div>
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-<div class="alert alert-warning">
+<div class="alert alert-warning d-flex align-items-start gap-2">
+    <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+    <div>
     Are you sure you want to delete the supplier <strong>@Model.Name</strong>?
     A supplier that still has products cannot be deleted.
+    </div>
 </div>
 
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Delete</button>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Delete</button>
     <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
 </form>

@@ -1,9 +1,10 @@
-﻿@{
+@{
     ViewData["Title"] = "Error";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-4">@ViewBag.Code</h1>
+<div class="empty-state py-5">
+    <i class="bi bi-emoji-frown"></i>
+    <h1 class="display-4 fw-bold">@ViewBag.Code</h1>
     <p class="lead">@ViewBag.Message</p>
-    <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Back to products</a>
+    <a class="btn btn-primary" asp-controller="Products" asp-action="Index"><i class="bi bi-arrow-left"></i> Back to products</a>
 </div>

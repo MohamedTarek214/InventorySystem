@@ -4,43 +4,63 @@
     var maxUnits = Model.StockByCategory.Any() ? Model.StockByCategory.Max(c => c.Units) : 0L;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Dashboard</h1>
-    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary">All products</a>
+<div class="card hero-banner mb-4">
+    <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1>Welcome back, @(User.Identity?.Name ?? "there") 👋</h1>
+            <p>Here is an overview of your stock, sales and alerts.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="Products" asp-action="Index" class="btn btn-light"><i class="bi bi-boxes"></i> All products</a>
+            <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-light"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+        </div>
+    </div>
 </div>
 
 @* ---------- Key numbers ---------- *@
 <div class="row g-3 mb-3">
     <div class="col-6 col-lg-3">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Products</div>
-                <div class="fs-3 fw-semibold">@Model.TotalProducts</div>
+        <div class="card stat-card stat-primary h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon"><i class="bi bi-boxes"></i></span>
+                <div>
+                    <div class="stat-label">Products</div>
+                    <div class="stat-value">@Model.TotalProducts</div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Units in stock</div>
-                <div class="fs-3 fw-semibold">@Model.TotalUnits.ToString("N0")</div>
+        <div class="card stat-card stat-info h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon"><i class="bi bi-stack"></i></span>
+                <div>
+                    <div class="stat-label">Units in stock</div>
+                    <div class="stat-value">@Model.TotalUnits.ToString("N0")</div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Inventory value</div>
-                <div class="fs-3 fw-semibold">@Model.InventoryValue.ToString("N2")</div>
+        <div class="card stat-card stat-success h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
+                <div>
+                    <div class="stat-label">Inventory value</div>
+                    <div class="stat-value">@Model.InventoryValue.ToString("N2")</div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Sales, last @Model.SalesPeriodDays days</div>
-                <div class="fs-3 fw-semibold">@Model.SalesRevenue.ToString("N2")</div>
-                <div class="text-muted small">@Model.SalesUnits item(s) sold</div>
+        <div class="card stat-card stat-primary h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span>
+                <div>
+                    <div class="stat-label">Sales, last @Model.SalesPeriodDays days</div>
+                    <div class="stat-value">@Model.SalesRevenue.ToString("N2")</div>
+                    <div class="stat-note">@Model.SalesUnits item(s) sold</div>
+                </div>
             </div>
         </div>
     </div>
@@ -50,35 +70,47 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <a asp-controller="Products" asp-action="LowStock" class="text-decoration-none">
-            <div class="card h-100 shadow-sm border-@(Model.LowStockCount > 0 ? "warning" : "success")">
-                <div class="card-body">
-                    <div class="text-muted small">Low stock (below 5)</div>
-                    <div class="fs-3 fw-semibold @(Model.LowStockCount > 0 ? "text-warning" : "text-success")">@Model.LowStockCount</div>
+            <div class="card stat-card stat-@(Model.LowStockCount > 0 ? "warning" : "success") h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="stat-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                    <div>
+                        <div class="stat-label">Low stock (below 5)</div>
+                        <div class="stat-value @(Model.LowStockCount > 0 ? "text-warning" : "text-success")">@Model.LowStockCount</div>
+                    </div>
                 </div>
             </div>
         </a>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card h-100 shadow-sm border-@(Model.OutOfStockCount > 0 ? "danger" : "success")">
-            <div class="card-body">
-                <div class="text-muted small">Out of stock</div>
-                <div class="fs-3 fw-semibold @(Model.OutOfStockCount > 0 ? "text-danger" : "text-success")">@Model.OutOfStockCount</div>
+        <div class="card stat-card stat-@(Model.OutOfStockCount > 0 ? "danger" : "success") h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon"><i class="bi bi-x-octagon"></i></span>
+                <div>
+                    <div class="stat-label">Out of stock</div>
+                    <div class="stat-value @(Model.OutOfStockCount > 0 ? "text-danger" : "text-success")">@Model.OutOfStockCount</div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card h-100 shadow-sm border-@(Model.ExpiringSoonCount > 0 ? "warning" : "success")">
-            <div class="card-body">
-                <div class="text-muted small">Expiring in 30 days</div>
-                <div class="fs-3 fw-semibold @(Model.ExpiringSoonCount > 0 ? "text-warning" : "text-success")">@Model.ExpiringSoonCount</div>
+        <div class="card stat-card stat-@(Model.ExpiringSoonCount > 0 ? "warning" : "success") h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+                <div>
+                    <div class="stat-label">Expiring in 30 days</div>
+                    <div class="stat-value @(Model.ExpiringSoonCount > 0 ? "text-warning" : "text-success")">@Model.ExpiringSoonCount</div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card h-100 shadow-sm border-@(Model.ExpiredCount > 0 ? "danger" : "success")">
-            <div class="card-body">
-                <div class="text-muted small">Expired</div>
-                <div class="fs-3 fw-semibold @(Model.ExpiredCount > 0 ? "text-danger" : "text-success")">@Model.ExpiredCount</div>
+        <div class="card stat-card stat-@(Model.ExpiredCount > 0 ? "danger" : "success") h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon"><i class="bi bi-calendar-x"></i></span>
+                <div>
+                    <div class="stat-label">Expired</div>
+                    <div class="stat-value @(Model.ExpiredCount > 0 ? "text-danger" : "text-success")">@Model.ExpiredCount</div>
+                </div>
             </div>
         </div>
     </div>
@@ -87,106 +119,102 @@
 <div class="row g-4 mb-4">
     @* ---------- Low stock ---------- *@
     <div class="col-lg-6">
-        <div class="card shadow-sm h-100">
-            <div class="card-header d-flex justify-content-between">
-                <span class="fw-semibold">Lowest stock</span>
-                <a asp-controller="Products" asp-action="LowStock" class="small">View all</a>
+        <div class="card dash-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="section-title"><i class="bi bi-exclamation-triangle text-warning me-1"></i> Lowest stock</span>
+                <a asp-controller="Products" asp-action="LowStock" class="small fw-semibold">View all <i class="bi bi-arrow-right"></i></a>
             </div>
             @if (!Model.LowStock.Any())
             {
-                <div class="card-body text-success">Every product has enough stock.</div>
+                <div class="dash-empty text-success"><i class="bi bi-check-circle"></i> Every product has enough stock.</div>
             }
             else
             {
-                <table class="table table-sm mb-0 align-middle">
-                    <tbody>
-                        @foreach (var product in Model.LowStock)
-                        {
-                            <tr>
-                                <td>
-                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">@product.Name</a>
-                                    <small class="text-muted">@product.CategoryName</small>
-                                </td>
-                                <td class="text-end"><span class="badge bg-danger">@product.StockQuantity</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                <ul class="dash-list">
+                    @foreach (var product in Model.LowStock)
+                    {
+                        <li>
+                            <span class="name-avatar">@(string.IsNullOrEmpty(product.Name) ? "?" : product.Name.Substring(0, 1).ToUpperInvariant())</span>
+                            <div class="dash-list-main">
+                                <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">@product.Name</a>
+                                <small class="text-muted">@product.CategoryName</small>
+                            </div>
+                            <span class="badge bg-danger">@product.StockQuantity</span>
+                        </li>
+                    }
+                </ul>
             }
         </div>
     </div>
 
     @* ---------- Expiring soon ---------- *@
     <div class="col-lg-6">
-        <div class="card shadow-sm h-100">
-            <div class="card-header fw-semibold">Expiring soon</div>
+        <div class="card dash-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="section-title"><i class="bi bi-hourglass-split text-warning me-1"></i> Expiring soon</span>
+            </div>
             @if (!Model.ExpiringSoon.Any())
             {
-                <div class="card-body text-success">Nothing expires in the next 30 days.</div>
+                <div class="dash-empty text-success"><i class="bi bi-check-circle"></i> Nothing expires in the next 30 days.</div>
             }
             else
             {
-                <table class="table table-sm mb-0 align-middle">
-                    <tbody>
-                        @foreach (var product in Model.ExpiringSoon)
-                        {
-                            <tr>
-                                <td>
-                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">@product.Name</a>
-                                    <small class="text-muted">@product.StockQuantity in stock</small>
-                                </td>
-                                <td class="text-end">
-                                    <span class="badge bg-warning text-dark">@(product.ExpiryDate?.ToString("yyyy-MM-dd"))</span>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                <ul class="dash-list">
+                    @foreach (var product in Model.ExpiringSoon)
+                    {
+                        <li>
+                            <span class="name-avatar">@(string.IsNullOrEmpty(product.Name) ? "?" : product.Name.Substring(0, 1).ToUpperInvariant())</span>
+                            <div class="dash-list-main">
+                                <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">@product.Name</a>
+                                <small class="text-muted">@product.StockQuantity in stock</small>
+                            </div>
+                            <span class="badge bg-warning">@(product.ExpiryDate?.ToString("yyyy-MM-dd"))</span>
+                        </li>
+                    }
+                </ul>
             }
         </div>
     </div>
 </div>
 
-<div class="row g-4">
-    @* ---------- Stock by category ---------- *@
-    <div class="col-lg-5">
-        <div class="card shadow-sm h-100">
-            <div class="card-header fw-semibold">Units in stock by category</div>
-            <div class="card-body">
-                @if (!Model.StockByCategory.Any())
+@* ---------- Stock by category ---------- *@
+<div class="card dash-card mb-4">
+    <div class="card-header section-title"><i class="bi bi-bar-chart-line text-primary me-1"></i> Units in stock by category</div>
+    @if (!Model.StockByCategory.Any())
+    {
+        <div class="dash-empty"><i class="bi bi-inbox"></i> No products yet.</div>
+    }
+    else
+    {
+        <div class="card-body">
+            <div class="row g-4">
+                @foreach (var item in Model.StockByCategory)
                 {
-                    <span class="text-muted">No products yet.</span>
-                }
-                else
-                {
-                    foreach (var item in Model.StockByCategory)
-                    {
-                        var percent = maxUnits == 0 ? 0 : (int)(item.Units * 100 / maxUnits);
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between small">
-                                <span>@item.Category <span class="text-muted">(@item.Products product(s))</span></span>
-                                <span>@item.Units.ToString("N0")</span>
+                    var percent = maxUnits == 0 ? 0 : (int)(item.Units * 100 / maxUnits);
+                    <div class="col-md-6 col-xl-4">
+                        <div class="cat-tile">
+                            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                                <span class="fw-semibold">@item.Category <span class="text-muted small fw-normal">(@item.Products product(s))</span></span>
+                                <span class="fw-bold">@item.Units.ToString("N0")</span>
                             </div>
                             <div class="progress" role="progressbar" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar" style="width: @(percent)%"></div>
                             </div>
                         </div>
-                    }
+                    </div>
                 }
             </div>
         </div>
-    </div>
+    }
+</div>
 
-    @* ---------- Recent movements ---------- *@
-    <div class="col-lg-7">
-        <div class="card shadow-sm h-100">
-            <div class="card-header d-flex justify-content-between">
-                <span class="fw-semibold">Recent stock movements</span>
-                <a asp-controller="Stock" asp-action="Movements" class="small">View all</a>
-            </div>
-            <div class="card-body p-0">
-                <partial name="_MovementsTable" model="Model.RecentMovements" />
-            </div>
-        </div>
+@* ---------- Recent movements ---------- *@
+<div class="card dash-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="section-title"><i class="bi bi-arrow-left-right text-primary me-1"></i> Recent stock movements</span>
+        <a asp-controller="Stock" asp-action="Movements" class="small fw-semibold">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="card-body p-0">
+        <partial name="_MovementsTable" model="Model.RecentMovements" />
     </div>
 </div>

@@ -12,7 +12,7 @@
         @Model.Label
         @if (isCurrent)
         {
-            <span class="ms-1">@Html.Raw(Model.Query.Desc ? "&#9660;" : "&#9650;")</span>
+            <i class="bi @(Model.Query.Desc ? "bi-caret-down-fill" : "bi-caret-up-fill") ms-1 text-primary"></i>
         }
     </a>
 </th>

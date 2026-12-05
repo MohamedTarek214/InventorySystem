@@ -3,12 +3,16 @@
     ViewData["Title"] = "Low stock";
 }
 
-<h1 class="h3 mb-3">Low stock products</h1>
-<p class="text-muted">Products with fewer than 5 items in stock.</p>
+<div class="page-header">
+    <div>
+        <h1>Low stock products</h1>
+        <p class="page-sub">Products with fewer than 5 items in stock.</p>
+    </div>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-success">Every product has enough stock.</div>
+    <div class="alert alert-success"><i class="bi bi-check-circle me-1"></i> Every product has enough stock.</div>
 }
 else
 {
@@ -27,14 +31,19 @@ else
                 @foreach (var product in Model)
                 {
                     <tr>
-                        <td>@product.Name</td>
+                        <td>
+                            <div class="name-cell">
+                                <span class="name-avatar">@(string.IsNullOrEmpty(product.Name) ? "?" : product.Name.Substring(0, 1).ToUpperInvariant())</span>
+                                <span class="name-main">@product.Name</span>
+                            </div>
+                        </td>
                         <td><code>@product.SKU</code></td>
-                        <td>@product.CategoryName</td>
+                        <td><span class="chip">@product.CategoryName</span></td>
                         <td class="text-end"><span class="badge bg-danger">@product.StockQuantity</span></td>
                         <td class="text-end">
                             @if (User.IsInRole("Admin"))
                             {
-                                <a asp-controller="Stock" asp-action="Restock" asp-route-id="@product.Id" class="btn btn-sm btn-success">Restock</a>
+                                <a asp-controller="Stock" asp-action="Restock" asp-route-id="@product.Id" class="btn btn-sm btn-success"><i class="bi bi-plus-circle"></i> Restock</a>
                             }
                         </td>
                     </tr>
