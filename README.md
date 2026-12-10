@@ -4,6 +4,23 @@ A store inventory web app built with **ASP.NET Core MVC (.NET 8)**, **EF Core (C
 **ASP.NET Core Identity** (role-based authorization), the **Repository pattern**, **Dependency Injection**
 and an **N-tier** layout.
 
+## Repository contents
+
+| Item | Location |
+|---|---|
+| Source code | `ProductInventory.DAL`, `ProductInventory.BLL`, `ProductInventory.PL` and `ProductInventory.sln` |
+| Database migrations | `ProductInventory.DAL/Migrations` |
+| Database SQL script | [`database/schema.sql`](database/schema.sql) |
+| Database design (ERD) | [`docs/ERD.png`](docs/ERD.png) (also [`docs/ERD.svg`](docs/ERD.svg)) |
+| Project documentation (PDF) | [`docs/Project-Documentation.pdf`](docs/Project-Documentation.pdf) |
+| API / endpoints documentation | [`docs/API-Documentation.md`](docs/API-Documentation.md) |
+| Presentation | [`docs/Presentation.pptx`](docs/Presentation.pptx) |
+
+The application is a server-rendered **ASP.NET Core MVC** project: the front end is the Razor views and the client-side
+script in `ProductInventory.PL`, and the back end is the three layers (PL, BLL, DAL).
+
+![Entity relationship diagram](docs/ERD.png)
+
 ## Features
 
 * **Dashboard**: product count, units in stock, inventory value, sales of the last 30 days, low-stock / out-of-stock /
@@ -39,11 +56,14 @@ at startup from configuration (see *Getting started*).
 | Project | Layer | Contains |
 |---|---|---|
 | `ProductInventory.DAL` | Data Access | Entities (`Product`, `Category`, `Supplier`, `StockMovement`, `ApplicationUser`), `AppDbContext` (Identity), Fluent API configurations, repositories (`Product`, `Category`, `Supplier`, `StockMovement`, `Dashboard`), migrations |
-| `ProductInventory.BLL` | Business Logic | Services (`ProductService`, `StockService`, `CategoryService`, `SupplierService`, `DashboardService`), ViewModels (with validation attributes), `NotInThePastAttribute`, `ServiceResult`, mappings |
-| `ProductInventory.PL` | Presentation | MVC controllers (`Home`, `Products`, `Stock`, `Categories`, `Suppliers`, `Users`, `Account`), Razor views, `Program.cs`, `IdentitySeed`, `CatalogSeed`, client-side script |
+| `ProductInventory.BLL` | Business Logic | Services (`ProductService`, `StockService`, `CategoryService`, `SupplierService`, `DashboardService`), Excel export services (`IProductExportService`, `ISalesExportService`), ViewModels (with validation attributes), `NotInThePastAttribute`, `ServiceResult`, mappings |
+| `ProductInventory.PL` | Presentation | MVC controllers (`Home`, `Products`, `Stock`, `Reports`, `Categories`, `Suppliers`, `Users`, `Account`), Razor views, `Program.cs`, `IdentitySeed`, `CatalogSeed`, client-side script |
 
-Dependencies go one way: `PL -> BLL -> DAL`. Controllers talk to services only (the one exception is `UsersController`,
-which uses Identity's `UserManager` directly, like `AccountController`).
+Dependencies go one way: `PL -> BLL -> DAL`. Controllers talk to services only (the exceptions are `UsersController` and
+`AccountController`, which use Identity's `UserManager` / `SignInManager` directly).
+
+The list of all pages and actions (URL, HTTP method, required role, parameters) is in
+[`docs/API-Documentation.md`](docs/API-Documentation.md).
 
 ## Data model
 
@@ -66,29 +86,40 @@ Category 1 ---- * Product * ---- 0..1 Supplier
 **Requirements:** .NET 8 SDK and SQL Server (or SQL Server Express / LocalDB).
 
 1. **Connection string.** Edit `DefaultConnection` in `ProductInventory.PL/appsettings.json` so it points to your SQL Server instance
-   (use the server name shown in SSMS).
+   (use the server name shown in SSMS, for example `Data Source=.;` or `Data Source=.\SQLEXPRESS;`).
 
-2. **Create the database** (Package Manager Console: *Default project* = `ProductInventory.DAL`, *Startup project* = `ProductInventory.PL`).
-   If the repository has no `Migrations` folder in `ProductInventory.DAL` yet, create the first migration:
+2. **Create the database.** The repository already contains the migrations (`ProductInventory.DAL/Migrations`), so you only need to apply them.
+   In the Package Manager Console set *Default project* = `ProductInventory.DAL` and *Startup project* = `ProductInventory.PL`, then run:
    ```powershell
-   Add-Migration InitialCreate
    Update-Database
    ```
    or from a terminal in the solution folder:
    ```bash
-   dotnet ef migrations add InitialCreate --project ProductInventory.DAL --startup-project ProductInventory.PL
    dotnet ef database update --project ProductInventory.DAL --startup-project ProductInventory.PL
    ```
    If you already have a database from an older version of this project, drop it first (`Drop-Database` or delete it in SSMS).
 
-3. **Set the admin password** (it is never stored in the repository). Optionally change `SeedAdmin:Email` / `SeedAdmin:FullName` in `appsettings.json`:
-   ```bash
-   cd ProductInventory.PL
-   dotnet user-secrets set "SeedAdmin:Password" "Admin123"
-   ```
+   *Alternative without EF tools:* create an empty database in SQL Server Management Studio, set its name in the connection string
+   and run [`database/schema.sql`](database/schema.sql) on it. The script creates all tables, indexes and constraints, does not create
+   the database itself, and is safe to run more than once.
+
+3. **Set the admin password** (it is never stored in the repository). Optionally change `SeedAdmin:Email` / `SeedAdmin:FullName` in `appsettings.json`.
+   * In Visual Studio: right-click `ProductInventory.PL`, choose **Manage User Secrets** and put this in `secrets.json`:
+     ```json
+     {
+       "SeedAdmin:Password": "Admin123"
+     }
+     ```
+   * Or from a terminal:
+     ```bash
+     cd ProductInventory.PL
+     dotnet user-secrets set "SeedAdmin:Password" "Admin123"
+     ```
+
    The password must satisfy the Identity rules: at least 6 characters, with a digit and a lowercase letter.
 
-4. **Run** `ProductInventory.PL` (F5 or `dotnet run --project ProductInventory.PL`) and log in with the admin email and password.
+4. **Run** `ProductInventory.PL` (F5 or `dotnet run --project ProductInventory.PL`) and log in with the admin email
+   (`admin@inventory.local` unless you changed it) and the password from step 3.
 
 ### What happens at startup
 
@@ -147,6 +178,7 @@ Open **Reports** in the menu, pick the dates (default: the last 30 days, leave t
 * Stock movements are stored in UTC. The report uses your local calendar: the dates you pick are local days and the times shown are local time.
 
 ## Notes
+
 * Soft-deleted products keep their SKU, so the SKU cannot be reused (the unique index still applies). Their stock history is kept.
 * The demo data contains one product that is already expired, so the "Expired" alert has something to show. The form does
   not allow creating expired products.
